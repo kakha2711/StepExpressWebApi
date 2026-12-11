@@ -1,0 +1,69 @@
+﻿
+using AutoMapper;
+using WebExpress.Application.Service.Interface;
+using WebExpress.Domane.Interface;
+using WebExpress.Domane.Models.DTOs.DriverDTOs;
+using WebExpress.Domane.Models.Entities;
+
+namespace WebExpress.Application.Service.Implementations
+{
+    public class DriverService : IDriverService
+    {
+
+        private readonly IDriverRepository _driverRepository;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
+
+        public DriverService(IDriverRepository driverRepository, IUnitOfWork unitOfWork, IMapper mapper)
+        {
+            _driverRepository = driverRepository;
+            _unitOfWork = unitOfWork;
+            _mapper = mapper;
+        }
+
+        public async Task<ICollection<DriverDTO>> GetAllDriversAsync()
+        {
+            ICollection<Driver> drivers = await _driverRepository.GetAllDriversAsync();
+
+            ICollection<DriverDTO> driversDTO = _mapper.Map<ICollection<DriverDTO>>(drivers);
+
+            return driversDTO;
+        }
+
+        public async Task<DriverDTO> GetDriverByIdAsync(int id)
+        {
+            var driver = await _driverRepository.GetDriverByIdAsync(id);
+
+            var driverDTO = _mapper.Map<DriverDTO>(driver);
+
+            return driverDTO;
+        }
+        
+        public async Task CreateDriverAsync(CreateDriverDTO driver)
+        {
+            var driverEntity = _mapper.Map<Driver>(driver);
+            await _driverRepository.CreateDriverAsync(driverEntity);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public void UpdateDriver(int id, UpdateDriverDTO driver)
+        {
+            var existingDriver = _driverRepository.GetDriverByIdAsync(id).Result;
+
+            _mapper.Map(driver, existingDriver);
+            //var driverEntity = _mapper.Map<Driver>(driver);
+            _driverRepository.UpdateDriver(existingDriver);
+            _unitOfWork.SaveChangesAsync();
+        }
+
+        public async void DeleteDriver(int id)
+        {
+            var driver = await GetDriverByIdAsync(id);
+
+            var driverEntity = _mapper.Map<Driver>(driver);
+
+            _driverRepository.DeleteDriver(driverEntity);
+            _unitOfWork.SaveChangesAsync();
+        }
+    }
+}

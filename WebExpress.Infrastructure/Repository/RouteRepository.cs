@@ -1,0 +1,48 @@
+﻿
+using WebExpress.Domane.Interface;
+using WebExpress.Domane.Models.Entities;
+using WebExpress.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace WebExpress.Infrastructure.Repository
+{
+    public class RouteRepository : IRouteRepository
+    {
+        private readonly StepExpresDbContext _context;
+        
+        public RouteRepository(StepExpresDbContext context)
+        {
+            _context = context;
+        }
+
+
+
+        public async Task<ICollection<Route>> GetAllRoutesAsync()
+        {
+            return await _context.Routes.ToListAsync();
+        }
+
+        public async Task<Route> GetRouteByIdAsync(int id)
+        {
+            return await _context.Routes.FindAsync(id);
+        }
+
+        public async Task CreateRouteAsync(Route route)
+        {
+            await _context.Routes.AddAsync(route);
+            //await _context.SaveChangesAsync();
+        }
+
+        public void UpdateRoute(Route route)
+        {
+            _context.Routes.Update(route);
+        }
+
+        public void DeleteRoute(Route route)
+        {
+            route.Completed = false;
+            UpdateRoute(route);
+        }
+       
+    }
+}
