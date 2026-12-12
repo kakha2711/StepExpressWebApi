@@ -19,7 +19,10 @@ namespace WebExpress.Infrastructure.Repository
 
         public async Task<ICollection<Route>> GetAllRoutesAsync()
         {
-            return await _context.Routes.ToListAsync();
+            return await _context.Routes
+                .Include(r => r.Truck)
+                .Include(r => r.Driver)
+                .ToListAsync();
         }
 
         public async Task<Route> GetRouteByIdAsync(int id)

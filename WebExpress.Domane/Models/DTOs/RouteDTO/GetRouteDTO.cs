@@ -1,4 +1,7 @@
 ﻿
+using WebExpress.Domane.Models.DTOs.DriverDTOs;
+using WebExpress.Domane.Models.DTOs.TrukDTO;
+
 namespace WebExpress.Domane.Models.DTOs.Route
 {
     public class GetRouteDTO
@@ -9,9 +12,9 @@ namespace WebExpress.Domane.Models.DTOs.Route
         public string Distance { get; set; }
 
         public bool Completed { get; set; }
-
-        public int TruckId { get; set; }
+        public GetTruckDTO Truck { get; set; }
 
         public int DriverId { get; set; }
+        public DriverDTO { get; set; }
     }
 }
