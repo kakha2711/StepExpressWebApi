@@ -51,8 +51,11 @@ namespace WebExpress.Application.Service.Implementations
 
            
             truck.Id = Id; 
+            var existingTruck = _truckRepository.GetTruckByIdAsync(Id).Result;
 
-            var truckEntity = _mapper.Map<Truck>(truck);
+            var truckEntity = _mapper.Map(truck, existingTruck);
+
+            //var truckEntity = _mapper.Map<Truck>(truck);
             _truckRepository.UpdateTruck(truckEntity);
             _unitOfWork.SaveChangesAsync();
         }
