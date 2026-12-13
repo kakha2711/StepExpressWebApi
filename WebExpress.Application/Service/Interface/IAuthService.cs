@@ -1,0 +1,13 @@
+﻿
+
+using Microsoft.AspNetCore.Identity;
+using WebExpress.Domane.Models.DTOs.UserDTOs;
+
+namespace WebExpress.Application.Service.Interface
+{
+    public interface IAuthService
+    {
+        Task<IdentityResult> RegisterUserAsync(RegisterDTO user, string password);
+        Task<bool> LogInUser(LogInDTO user);
+    }
+}

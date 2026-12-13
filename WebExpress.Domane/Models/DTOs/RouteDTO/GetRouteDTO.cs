@@ -15,6 +15,6 @@ namespace WebExpress.Domane.Models.DTOs.Route
         public GetTruckDTO Truck { get; set; }
 
         public int DriverId { get; set; }
-        public DriverDTO { get; set; }
+        public DriverDTO GetDriverDTO  { get; set; }
     }
 }

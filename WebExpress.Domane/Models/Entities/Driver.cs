@@ -10,5 +10,9 @@ namespace WebExpress.Domane.Models.Entities
         public bool IsActive { get; set; }
 
         public ICollection<Route> routes { get; set; }
+
+
+        //public int UserId { get; set; }
+        //public ApplicationUser User { get; set; }
     }
 }

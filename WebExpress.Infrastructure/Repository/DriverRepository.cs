@@ -17,10 +17,7 @@ namespace WebExpress.Infrastructure.Repository
 
         public async Task<ICollection<Driver>> GetAllDriversAsync()
         {
-            var tt = await _context.Drivers
-                //.Include(d => d.routes)
-                //.ThenInclude(r => r.Truck)
-                .ToListAsync();
+            var tt = await _context.Drivers.ToListAsync();
 
             return tt;
         }
