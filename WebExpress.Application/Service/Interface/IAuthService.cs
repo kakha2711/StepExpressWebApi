@@ -8,6 +8,6 @@ namespace WebExpress.Application.Service.Interface
     public interface IAuthService
     {
         Task<IdentityResult> RegisterUserAsync(RegisterDTO user, string password);
-        Task<bool> LogInUser(LogInDTO user);
+        Task<AuthResponseDTO> LogInUser(LogInDTO user);
     }
 }

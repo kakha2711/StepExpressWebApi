@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WebExpress.Application.Service.Interface;
 using WebExpress.Domane.Models.DTOs.DriverDTOs;
 
 namespace StepExpressWebApi.Controllers
 {
+    [Authorize]
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class DriveController : ControllerBase
@@ -23,6 +25,7 @@ namespace StepExpressWebApi.Controllers
             return Ok(drivers);
         }
 
+        //[AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDriverById(int id)
         {

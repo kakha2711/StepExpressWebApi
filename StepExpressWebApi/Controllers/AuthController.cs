@@ -33,14 +33,14 @@ namespace StepExpressWebApi.Controllers
         [HttpPost]
         public async Task<IActionResult> LogIn([FromBody] LogInDTO logInDto)
         {
-            var isValidUser = await _authService.LogInUser(logInDto);
-            if (isValidUser)
+            var authResponse = await _authService.LogInUser(logInDto);
+            if (authResponse.Token == null)
             {
-                return Ok("User logged in successfully.");
+                return Unauthorized(authResponse.Mesage);
             }
             else
             {
-                return Unauthorized("Invalid email or password.");
+                return Ok(authResponse);
             }
         }
     }
