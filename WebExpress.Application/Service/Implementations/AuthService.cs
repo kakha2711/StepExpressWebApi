@@ -9,6 +9,7 @@ using System.Text;
 using WebExpress.Application.Service.Interface;
 using WebExpress.Domane.Models.DTOs.UserDTOs;
 using WebExpress.Domane.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebExpress.Application.Service.Implementations
 {
@@ -72,9 +73,10 @@ namespace WebExpress.Application.Service.Implementations
                 return authResponse;
             }
 
-            
+            var response = GenerateJwtToken(existingUser);
+            await _userManager.UpdateAsync(existingUser); 
 
-            return GenerateJwtToken(existingUser);
+            return response;
         }
 
 
@@ -107,11 +109,58 @@ namespace WebExpress.Application.Service.Implementations
 
             var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
 
+
+           var refreshToken = Guid.NewGuid().ToString();
+            user.RefreshToken = refreshToken;
+            user.RefreshTokenExperienseToken = DateTime.UtcNow.AddDays(7); // Set refresh token expiration (e.g., 7 days)
+
+
             return new AuthResponseDTO
             {
                 Token = tokenString,
-                ExpiresAt = expiresAt
+                ExpiresAt = expiresAt,
+                RefreshToken = refreshToken,
+                RefreshTokenExperienseToken = user.RefreshTokenExperienseToken
             };
+        }
+
+
+
+        public async Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshToken)
+        {
+            AuthResponseDTO authResponseDTO = new AuthResponseDTO();
+
+            if(string.IsNullOrEmpty(refreshToken.RefreshToken))
+            {
+                authResponseDTO.Mesage = "Refresh token is required.";
+                return authResponseDTO;
+            }
+
+            var user = await _userManager.Users.FirstOrDefaultAsync(u => u.RefreshToken == refreshToken.RefreshToken);
+
+            if (user == null)
+            {
+                authResponseDTO.Mesage = "Invalid refresh token.";
+                return authResponseDTO;
+            }
+
+            if(user.RefreshTokenExperienseToken < DateTime.UtcNow)
+            {
+                authResponseDTO.Mesage = "Refresh token has expired.";
+                return authResponseDTO;
+            }
+
+            if (user.RefreshTokenExperienseToken < DateTime.UtcNow+TimeSpan.FromMinutes(60))
+            {
+                user.RefreshTokenExperienseToken = DateTime.UtcNow.AddDays(7); // Extend refresh token expiration (e.g., 7 days)
+                await _userManager.UpdateAsync(user);
+            }
+
+
+                var response = GenerateJwtToken(user);
+            await _userManager.UpdateAsync(user);
+
+            return response;
         }
 
     }
