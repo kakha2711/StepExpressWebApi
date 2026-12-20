@@ -1,15 +1,16 @@
 ﻿
 using AutoMapper;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using WebExpress.Application.Service.Interface;
+using WebExpress.Domane.Models.DTOs.RoleDTO;
 using WebExpress.Domane.Models.DTOs.UserDTOs;
 using WebExpress.Domane.Models.Entities;
-using Microsoft.EntityFrameworkCore;
 
 namespace WebExpress.Application.Service.Implementations
 {
@@ -35,7 +36,7 @@ namespace WebExpress.Application.Service.Implementations
 
             var existingUser = await _userManager.FindByEmailAsync(user.Email);
 
-            if(existingUser != null)
+            if (existingUser != null)
             {
                 // User with the same email already exists
                 return IdentityResult.Failed(new IdentityError { Description = "User with this email already exists." });
@@ -66,7 +67,7 @@ namespace WebExpress.Application.Service.Implementations
             //var passwordValid = await _userManager.CheckPasswordAsync(existingUser, user.Password);
             var isPasswordValid = await _userManager.CheckPasswordAsync(existingUser, user.PasswordHash);
 
-            if(!isPasswordValid)
+            if (!isPasswordValid)
             {
                 // Invalid password
                 authResponse.Mesage = "Invalid password.";
@@ -74,11 +75,10 @@ namespace WebExpress.Application.Service.Implementations
             }
 
             var response = GenerateJwtToken(existingUser);
-            await _userManager.UpdateAsync(existingUser); 
+            await _userManager.UpdateAsync(existingUser);
 
             return response;
         }
-
 
         private AuthResponseDTO GenerateJwtToken(ApplicationUser user)
         {
@@ -110,7 +110,7 @@ namespace WebExpress.Application.Service.Implementations
             var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
 
 
-           var refreshToken = Guid.NewGuid().ToString();
+            var refreshToken = Guid.NewGuid().ToString();
             user.RefreshToken = refreshToken;
             user.RefreshTokenExperienseToken = DateTime.UtcNow.AddDays(7); // Set refresh token expiration (e.g., 7 days)
 
@@ -120,17 +120,15 @@ namespace WebExpress.Application.Service.Implementations
                 Token = tokenString,
                 ExpiresAt = expiresAt,
                 RefreshToken = refreshToken,
-                RefreshTokenExperienseToken = user.RefreshTokenExperienseToken
+                RefreshTokenExperienseToken = user.RefreshTokenExperienseToken ?? DateTime.UtcNow.AddDays(7) // Set refresh token expiration (e.g., 7 days)
             };
         }
-
-
 
         public async Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshToken)
         {
             AuthResponseDTO authResponseDTO = new AuthResponseDTO();
 
-            if(string.IsNullOrEmpty(refreshToken.RefreshToken))
+            if (string.IsNullOrEmpty(refreshToken.RefreshToken))
             {
                 authResponseDTO.Mesage = "Refresh token is required.";
                 return authResponseDTO;
@@ -144,24 +142,73 @@ namespace WebExpress.Application.Service.Implementations
                 return authResponseDTO;
             }
 
-            if(user.RefreshTokenExperienseToken < DateTime.UtcNow)
+            if (user.RefreshTokenExperienseToken < DateTime.UtcNow)
             {
                 authResponseDTO.Mesage = "Refresh token has expired.";
                 return authResponseDTO;
             }
 
-            if (user.RefreshTokenExperienseToken < DateTime.UtcNow+TimeSpan.FromMinutes(60))
+            if (user.RefreshTokenExperienseToken < DateTime.UtcNow + TimeSpan.FromMinutes(60))
             {
                 user.RefreshTokenExperienseToken = DateTime.UtcNow.AddDays(7); // Extend refresh token expiration (e.g., 7 days)
                 await _userManager.UpdateAsync(user);
             }
 
 
-                var response = GenerateJwtToken(user);
+            var response = GenerateJwtToken(user);
             await _userManager.UpdateAsync(user);
 
             return response;
         }
+
+
+        public async Task CreateSuperAdminAsync(SuperAdminDTO superAdminDTO)
+        {
+            if (superAdminDTO == null)
+                throw new ArgumentNullException(nameof(superAdminDTO));
+
+            var secretKey = _configuration["SuperAdmin:SecretKey"];
+
+            if (string.IsNullOrEmpty(secretKey))
+                throw new UnauthorizedAccessException("Invalid secret key.");
+
+            if (superAdminDTO.Secret != secretKey)
+                throw new UnauthorizedAccessException("Invalid secret key.");
+
+            var superAdmins = await _userManager.GetUsersInRoleAsync("SuperAdmin");
+
+            if (superAdmins.Any())
+                throw new InvalidOperationException("SuperAdmin already exists.");
+
+
+            var existingUser = await _userManager.FindByEmailAsync(superAdminDTO.Email);
+
+            if (existingUser != null)
+            {
+                
+                throw new Exception("User with this email already exists.");
+            }
+
+
+
+            var user = new ApplicationUser
+            {
+                UserName = superAdminDTO.Email,
+                Email = superAdminDTO.Email
+            };
+
+            var createUser = await _userManager.CreateAsync(user, superAdminDTO.Password);
+
+            if (!createUser.Succeeded)
+                throw new Exception("Failed to create super admin user.");
+
+            var createRole = await _userManager.AddToRoleAsync(user, "SuperAdmin");
+
+            if (!createRole.Succeeded)
+                throw new Exception("Failed to assign SuperAdmin role to the user.");
+
+        }
+
 
     }
 }

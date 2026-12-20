@@ -1,6 +1,7 @@
 
 using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -12,13 +13,14 @@ using WebExpress.Domane.Interface;
 using WebExpress.Domane.Models.Entities;
 using WebExpress.Infrastructure;
 using WebExpress.Infrastructure.Data;
+using WebExpress.Infrastructure.Identity;
 using WebExpress.Infrastructure.Repository;
 
 namespace StepExpressWebApi
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -34,7 +36,7 @@ namespace StepExpressWebApi
                                  {  options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")); });
 
 
-            builder.Services.AddScoped<IAuthService, AuthService>();
+            
 
 
             builder.Services.AddEndpointsApiExplorer();
@@ -77,12 +79,16 @@ namespace StepExpressWebApi
 
             //Identity იწყება აქიდან
             builder.Services.AddIdentityCore<ApplicationUser>()
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<StepExpresDbContext>();
 
 
             //Identity მთავრდება აქ
 
             //service start
+            builder.Services.AddScoped<IAuthService, AuthService>();
+
+
             builder.Services.AddScoped<IDriverService, DriverService>();
             builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 
@@ -150,7 +156,12 @@ namespace StepExpressWebApi
             app.UseAuthorization();
             app.MapControllers();
 
-            app.Run();
+            using (var scope = app.Services.CreateScope())
+            {
+                await RoleSeeder.SeedRoleAsync(scope.ServiceProvider);
+            }
+
+                app.Run();
         }
     }
 }

@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WebExpress.Application.Service.Interface;
+using WebExpress.Domane.Models.DTOs.RoleDTO;
 using WebExpress.Domane.Models.DTOs.UserDTOs;
 
 namespace StepExpressWebApi.Controllers
@@ -20,6 +22,7 @@ namespace StepExpressWebApi.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterDTO registerDto)
         {
             var result = await _authService.RegisterUserAsync(registerDto, registerDto.PasswordHash);
+
             if (result.Succeeded)
             {
                 return Ok("User registered successfully.");
@@ -28,6 +31,14 @@ namespace StepExpressWebApi.Controllers
             {
                 return BadRequest(result.Errors);
             }
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> CreateSuperAdmin(SuperAdminDTO dto)
+        {
+            await _authService.CreateSuperAdminAsync(dto);
+            return Ok("SuperAdmin created successfully.");
         }
 
         [HttpPost]

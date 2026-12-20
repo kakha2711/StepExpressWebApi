@@ -198,10 +198,9 @@ namespace WebExpress.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("RefreshToken")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("RefreshTokenExperienseToken")
+                    b.Property<DateTime?>("RefreshTokenExperienseToken")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("SecurityStamp")
