@@ -6,7 +6,7 @@ using WebExpress.Infrastructure.Data;
 
 namespace WebExpress.Infrastructure.Repository
 {
-    public class DriverRepository: IDriverRepository
+    public class DriverRepository : IDriverRepository
     {
         private readonly StepExpresDbContext _context;
 
@@ -17,9 +17,9 @@ namespace WebExpress.Infrastructure.Repository
 
         public async Task<ICollection<Driver>> GetAllDriversAsync()
         {
-            var tt = await _context.Drivers.ToListAsync();
+            var AllDrivers = await _context.Drivers.ToListAsync();
 
-            return tt;
+            return AllDrivers;
         }
 
         public async Task<Driver> GetDriverByIdAsync(int id)
@@ -39,13 +39,31 @@ namespace WebExpress.Infrastructure.Repository
 
         public void DeleteDriver(Driver driver)
         {
-           
+
             driver.IsActive = false;
 
             if (driver != null)
             {
                 UpdateDriver(driver);
             }
+        }
+
+        public async Task<bool> LinkUserToDriver(int driverId, string userId)
+        {
+            var driver = await GetDriverByIdAsync(driverId);
+
+            if (driver == null) return false;
+
+            driver.ApplicationUserId = userId;
+
+            var result = _context.Drivers.Update(driver);
+
+            if (result != null)
+            {
+                return true;
+            }
+
+            return false;
         }
     }
 }

@@ -12,7 +12,7 @@ namespace WebExpress.Domane.Models.Entities
         public ICollection<Route> routes { get; set; }
 
 
-        //public int UserId { get; set; }
-        //public ApplicationUser User { get; set; }
+        public string? ApplicationUserId { get; set; }
+        public ApplicationUser? ApplicationUser { get; set; }
     }
 }

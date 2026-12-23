@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WebExpress.Application.Service.Interface;
 using WebExpress.Domane.Models.DTOs.DriverDTOs;
+using WebExpress.Domane.Models.DTOs.UserDTOs;
 
 namespace StepExpressWebApi.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class DriveController : ControllerBase
@@ -18,6 +19,7 @@ namespace StepExpressWebApi.Controllers
             _driverService = driverService;
         }
 
+        //[AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllDrivers()
         {
@@ -25,7 +27,6 @@ namespace StepExpressWebApi.Controllers
             return Ok(drivers);
         }
 
-        //[AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDriverById(int id)
         {
@@ -40,7 +41,7 @@ namespace StepExpressWebApi.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateDriver(CreateDriverDTO driverDTO)
         {
-           
+           //es ar mushaobs da unda shevamowmo
             await _driverService.CreateDriverAsync(driverDTO);
 
             return Created();
@@ -66,6 +67,18 @@ namespace StepExpressWebApi.Controllers
         {
             _driverService.DeleteDriver(id);
             return NoContent();
+        }
+
+        [Authorize(Roles = "SuperAdmin")]
+        [HttpPost("{driverId}")]
+        public async Task<IActionResult> LinkUserToDriver(int driverId,  UserEmaleDTO dto)
+        {
+            var result = await _driverService.LinkUserToDriver(driverId, dto);
+            if (result)
+                return Ok("User linked to driver successfully.");
+
+             return BadRequest("Failed to link user to driver.");
+          
         }
     }
 }

@@ -49,6 +49,12 @@ namespace WebExpress.Application.Service.Implementations
             return result;
         }
 
+        public async Task<ApplicationUser> GetUserByEmale(UserEmaleDTO dto)
+        {
+            return await _userManager.FindByEmailAsync(dto.Email);
+            
+        }
+
         public async Task<AuthResponseDTO> LogInUser(LogInDTO user)
         {
             //var existingUser = await _userManager.FindByEmailAsync(user.Email);

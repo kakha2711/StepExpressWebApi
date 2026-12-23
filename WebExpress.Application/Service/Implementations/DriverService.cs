@@ -1,8 +1,10 @@
 ﻿
 using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using WebExpress.Application.Service.Interface;
 using WebExpress.Domane.Interface;
 using WebExpress.Domane.Models.DTOs.DriverDTOs;
+using WebExpress.Domane.Models.DTOs.UserDTOs;
 using WebExpress.Domane.Models.Entities;
 
 namespace WebExpress.Application.Service.Implementations
@@ -13,12 +15,16 @@ namespace WebExpress.Application.Service.Implementations
         private readonly IDriverRepository _driverRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAuthService _authService;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public DriverService(IDriverRepository driverRepository, IUnitOfWork unitOfWork, IMapper mapper)
+        public DriverService(IDriverRepository driverRepository, IUnitOfWork unitOfWork, IMapper mapper, IAuthService authService, UserManager<ApplicationUser> userManager)
         {
             _driverRepository = driverRepository;
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _authService = authService;
+            _userManager = userManager;
         }
 
         public async Task<ICollection<DriverDTO>> GetAllDriversAsync()
@@ -64,6 +70,22 @@ namespace WebExpress.Application.Service.Implementations
 
             _driverRepository.DeleteDriver(driverEntity);
             _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<bool> LinkUserToDriver(int driverId, UserEmaleDTO dto)
+        {
+            var user = await _authService.GetUserByEmale(dto);
+
+            var result = await _driverRepository.LinkUserToDriver(driverId, user.Id);
+
+            var createRole = await _userManager.AddToRoleAsync(user, "Driver");
+
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+                return true;
+            }
+            return false;
         }
     }
 }
