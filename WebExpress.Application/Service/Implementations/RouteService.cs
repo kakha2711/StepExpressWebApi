@@ -83,16 +83,6 @@ namespace WebExpress.Application.Service.Implementations
             await _unitOfWork.SaveChangesAsync();
         }
 
-        //public void DeleteRouteAsync(UpdateRouteDTO route)
-        //{
-        //    if (route == null)
-        //    {
-        //        throw new ArgumentNullException(nameof(route));
-        //    }
-        //    _routeRepository.DeleteRoute(_mapper.Map<Route>(route));
-        //    _unitOfWork.SaveChangesAsync();
-        //}
-
         public async Task CompleteRouteAsync(int id)
         {
             var existingRoute = await _routeRepository.GetRouteById(id);
@@ -105,13 +95,19 @@ namespace WebExpress.Application.Service.Implementations
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task CompleteRouteByDriverAsync(int id)
+        public async Task CompleteRouteByDriverAsync(int id, string userId)
         {
             var existingRoute = await _routeRepository.GetRouteById(id);
             if (existingRoute == null)
             {
                 throw new KeyNotFoundException($"Route with ID {id} not found.");
             }
+
+            if(existingRoute.Driver == null || existingRoute.Driver.ApplicationUserId!= userId)
+            {
+                throw new UnauthorizedAccessException("You are not authorized to complete this route.");
+            }
+
             existingRoute.Completed = true;
             _routeRepository.CompleteRoute(existingRoute);
             await _unitOfWork.SaveChangesAsync();

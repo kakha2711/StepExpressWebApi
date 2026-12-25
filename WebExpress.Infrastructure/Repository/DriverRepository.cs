@@ -15,11 +15,21 @@ namespace WebExpress.Infrastructure.Repository
             _context = context;
         }
 
+        /// <summary>
+        /// Gets all drivers table
+        /// </summary>
+        /// <returns>ICollection<Driver></returns>
+        
         public async Task<ICollection<Driver>> GetAllDriversAsync()
         {
             return await _context.Drivers.ToListAsync();
         }
 
+        /// <param name="id">მძღოლის ID</param>
+        /// <returns>მოთხოვნილი აიდის შესაბამისად მძღოლი</returns>
+        /// <summary>
+        /// მხოლოდ ადმინს შეუძლია გამოძახება
+        /// </summary>
         public async Task<Driver> GetDriverByIdAsync(int id)
         {
             return await _context.Drivers.FindAsync(id);

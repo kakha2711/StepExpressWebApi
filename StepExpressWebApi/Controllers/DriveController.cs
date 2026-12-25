@@ -19,14 +19,21 @@ namespace StepExpressWebApi.Controllers
             _driverService = driverService;
         }
 
-        //[AllowAnonymous]
+        /// <summary>
+        /// ყველა მძღოლების მიღება
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         public async Task<IActionResult> GetAllDrivers()
         {
             var drivers = await _driverService.GetAllDriversAsync();
             return Ok(drivers);
         }
-
+        ///<param name="id"> მძღოლის  აიდის მიხედვით</param>
+        ///<returns></returns>
+        ///<summary>
+        ///მოთხოვნილი აიდის შესაბამისად მძღოლი
+        /// </summary>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDriverById(int id)
         {
@@ -48,19 +55,20 @@ namespace StepExpressWebApi.Controllers
 
         }
 
-        //[HttpPut("{id}")]//ეს მეთოდი გამოიყენება როუტერის პარამეტრებიდან id-ის მიღებისთვის ეს არის სავალდებულო მეთოდი როუტერის პარამეტრებიდან id-ის მიღებისთვის
-        //public async Task<IActionResult> UpdateDriverFromRouterParams(int id, [FromBody] UpdateDriverDTO driverDTO)
-        //{
-        //    await _driverService.UpdateDriverAsync(id, driverDTO);
-        //    return NoContent();
-        //}
+       
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateDriverFromRouterParams(int id, [FromBody] UpdateDriverDTO driverDTO)
+        {
+            await _driverService.UpdateDriverAsync(id, driverDTO);
+            return NoContent();
+        }
 
-        //[HttpPut]
-        //public async Task<IActionResult> UpdateDriverFromQueryParams([FromQuery] int id, [FromBody] UpdateDriverDTO driverDTO)
-        //{
-        //    await _driverService.UpdateDriverAsync(id, driverDTO);
-        //    return NoContent();
-        //}
+        [HttpPut]
+        public async Task<IActionResult> UpdateDriverFromQueryParams([FromQuery] int id, [FromBody] UpdateDriverDTO driverDTO)
+        {
+            await _driverService.UpdateDriverAsync(id, driverDTO);
+            return NoContent();
+        }
 
         [HttpPut]
         public async Task<IActionResult> UpdateDriver([FromRoute] int id, [FromBody] UpdateDriverDTO driverDTO)

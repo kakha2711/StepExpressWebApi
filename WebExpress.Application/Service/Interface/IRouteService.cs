@@ -16,6 +16,6 @@ namespace WebExpress.Application.Service.Interface
         Task DeleteRouteAsync(int id);
 
         Task CompleteRouteAsync(int id);
-        Task CompleteRouteByDriverAsync(int id);
+        Task CompleteRouteByDriverAsync(int id, string userId);
     }
 }

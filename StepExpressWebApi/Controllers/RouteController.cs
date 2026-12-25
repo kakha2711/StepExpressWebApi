@@ -1,8 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using WebExpress.Application.Service.Interface;
 using WebExpress.Domane.Models.DTOs.Route;
+using WebExpress.Domane.Models.Entities;
 
 namespace StepExpressWebApi.Controllers
 {
@@ -11,6 +14,7 @@ namespace StepExpressWebApi.Controllers
     public class RouteController : ControllerBase
     {
         private readonly IRouteService _routeService;
+
 
         public RouteController(IRouteService routeService)
         {
@@ -63,7 +67,10 @@ namespace StepExpressWebApi.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> CompleteRouteByDriver(int id)
         {
-            await _routeService.CompleteRouteByDriverAsync(id);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+
+            await _routeService.CompleteRouteByDriverAsync(id, userId);
             return NoContent();
         }
 
