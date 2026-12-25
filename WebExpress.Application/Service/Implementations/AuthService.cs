@@ -29,10 +29,8 @@ namespace WebExpress.Application.Service.Implementations
         }
 
 
-        //public async Task<IdentityResult> RegisterUserAsync(string email, string password)
         public async Task<IdentityResult> RegisterUserAsync(RegisterDTO user, string password)
         {
-            //var user = new ApplicationUser { UserName = email, Email = email };
 
             var existingUser = await _userManager.FindByEmailAsync(user.Email);
 
@@ -42,51 +40,90 @@ namespace WebExpress.Application.Service.Implementations
                 return IdentityResult.Failed(new IdentityError { Description = "User with this email already exists." });
             }
 
-            var newUser = _mapper.Map<ApplicationUser>(user);
+            //var newUser = _mapper.Map<ApplicationUser>(user);
 
+            var newUser = _mapper.Map(user, new ApplicationUser());
+            newUser.UserName = user.Email; // Set the UserName property to the email
 
             var result = await _userManager.CreateAsync(newUser, password);
             return result;
         }
 
-        public async Task<ApplicationUser> GetUserByEmale(UserEmaleDTO dto)
+        public async Task<ApplicationUser> GetUserByEmale(UserEmaileDTO dto)
         {
             return await _userManager.FindByEmailAsync(dto.Email);
             
         }
 
-        public async Task<AuthResponseDTO> LogInUser(LogInDTO user)
+        public async Task<AuthResponseDTO> LogInUser(LogInDTO loginDto)
         {
-            //var existingUser = await _userManager.FindByEmailAsync(user.Email);
+            var existingUserFromEmail = await _userManager.FindByEmailAsync(loginDto.Email);
 
-            var existingUser = await _userManager.FindByNameAsync(user.Email);
+            var existingUserFromUserName = await _userManager.FindByNameAsync(loginDto.UserName);
 
             AuthResponseDTO authResponse = new AuthResponseDTO();
 
-            if (existingUser == null)
+            if (existingUserFromUserName == null)
             {
                 // User with the provided email does not exist
-                authResponse.Mesage = "User with the provided email does not exist.";
+                authResponse.Message = "User with the provided email does not exist.";
                 return authResponse;
             }
 
             //var passwordValid = await _userManager.CheckPasswordAsync(existingUser, user.Password);
-            var isPasswordValid = await _userManager.CheckPasswordAsync(existingUser, user.PasswordHash);
+            var isPasswordValid = await _userManager.CheckPasswordAsync(existingUserFromUserName, loginDto.PasswordHash);
 
             if (!isPasswordValid)
             {
                 // Invalid password
-                authResponse.Mesage = "Invalid password.";
+                authResponse.Message = "Invalid password.";
                 return authResponse;
             }
 
-            var response = GenerateJwtToken(existingUser);
-            await _userManager.UpdateAsync(existingUser);
+            var response = await GenerateJwtToken(existingUserFromUserName);
+            await _userManager.UpdateAsync(existingUserFromUserName);
 
             return response;
         }
 
-        private AuthResponseDTO GenerateJwtToken(ApplicationUser user)
+        public async Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshTokenDTO)
+        {
+            AuthResponseDTO authResponse = new AuthResponseDTO();
+
+            if (string.IsNullOrEmpty(refreshTokenDTO.RefreshToken))
+            {
+                authResponse.Message = "Refresh token is required.";
+                return authResponse;
+            }
+
+            var user = await _userManager.Users.FirstOrDefaultAsync(u => u.RefreshToken == refreshTokenDTO.RefreshToken);
+
+            if (user == null)
+            {
+                authResponse.Message = "Invalid refresh token.";
+                return authResponse;
+            }
+
+            if (user.RefreshTokenExpireTime < DateTime.UtcNow)
+            {
+                authResponse.Message = "Refresh token has expired.";
+                return authResponse;
+            }
+
+            if (user.RefreshTokenExpireTime < DateTime.UtcNow + TimeSpan.FromMinutes(60))
+            {
+                user.RefreshTokenExpireTime = DateTime.UtcNow.AddDays(7); // Extend refresh token expiration (e.g., 7 days)
+                await _userManager.UpdateAsync(user);
+            }
+
+
+            var response = await GenerateJwtToken(user);
+            await _userManager.UpdateAsync(user);
+
+            return response;
+        }
+
+        private async Task<AuthResponseDTO> GenerateJwtToken(ApplicationUser user)
         {
             var jwtKey = _configuration["Jwt:Key"];
             var issuer = _configuration["Jwt:Issuer"];
@@ -100,6 +137,12 @@ namespace WebExpress.Application.Service.Implementations
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Name, user.UserName)
         };
+
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
 
@@ -118,7 +161,7 @@ namespace WebExpress.Application.Service.Implementations
 
             var refreshToken = Guid.NewGuid().ToString();
             user.RefreshToken = refreshToken;
-            user.RefreshTokenExperienseToken = DateTime.UtcNow.AddDays(7); // Set refresh token expiration (e.g., 7 days)
+            user.RefreshTokenExpireTime = DateTime.UtcNow.AddDays(7); // Set refresh token expiration (e.g., 7 days)
 
 
             return new AuthResponseDTO
@@ -126,84 +169,44 @@ namespace WebExpress.Application.Service.Implementations
                 Token = tokenString,
                 ExpiresAt = expiresAt,
                 RefreshToken = refreshToken,
-                RefreshTokenExperienseToken = user.RefreshTokenExperienseToken ?? DateTime.UtcNow.AddDays(7) // Set refresh token expiration (e.g., 7 days)
+                RefreshTokenExpireTime = user.RefreshTokenExpireTime ?? DateTime.UtcNow.AddDays(7) // Set refresh token expiration (e.g., 7 days)
             };
         }
 
-        public async Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshToken)
+        public async Task CreateSuperAdminAsync(SuperAdminDTO dto)
         {
-            AuthResponseDTO authResponseDTO = new AuthResponseDTO();
-
-            if (string.IsNullOrEmpty(refreshToken.RefreshToken))
-            {
-                authResponseDTO.Mesage = "Refresh token is required.";
-                return authResponseDTO;
-            }
-
-            var user = await _userManager.Users.FirstOrDefaultAsync(u => u.RefreshToken == refreshToken.RefreshToken);
-
-            if (user == null)
-            {
-                authResponseDTO.Mesage = "Invalid refresh token.";
-                return authResponseDTO;
-            }
-
-            if (user.RefreshTokenExperienseToken < DateTime.UtcNow)
-            {
-                authResponseDTO.Mesage = "Refresh token has expired.";
-                return authResponseDTO;
-            }
-
-            if (user.RefreshTokenExperienseToken < DateTime.UtcNow + TimeSpan.FromMinutes(60))
-            {
-                user.RefreshTokenExperienseToken = DateTime.UtcNow.AddDays(7); // Extend refresh token expiration (e.g., 7 days)
-                await _userManager.UpdateAsync(user);
-            }
-
-
-            var response = GenerateJwtToken(user);
-            await _userManager.UpdateAsync(user);
-
-            return response;
-        }
-
-
-        public async Task CreateSuperAdminAsync(SuperAdminDTO superAdminDTO)
-        {
-            if (superAdminDTO == null)
-                throw new ArgumentNullException(nameof(superAdminDTO));
-
+            
             var secretKey = _configuration["SuperAdmin:SecretKey"];
 
             if (string.IsNullOrEmpty(secretKey))
-                throw new UnauthorizedAccessException("Invalid secret key.");
-
-            if (superAdminDTO.Secret != secretKey)
-                throw new UnauthorizedAccessException("Invalid secret key.");
-
+                throw new Exception("Invalid secret key.");
+            
+            if (dto.Secret != secretKey)
+                throw new Exception("Invalid secret key.");
+            
             var superAdmins = await _userManager.GetUsersInRoleAsync("SuperAdmin");
 
             if (superAdmins.Any())
-                throw new InvalidOperationException("SuperAdmin already exists.");
+                throw new Exception("SuperAdmin already exists.");
 
 
-            var existingUser = await _userManager.FindByEmailAsync(superAdminDTO.Email);
+            var existingUserFromEmale = await _userManager.FindByEmailAsync(dto.Email);
+            var existingUserFromUserName = await _userManager.FindByNameAsync(dto.Email);
 
-            if (existingUser != null)
-            {
-                
+            if (existingUserFromEmale != null)
                 throw new Exception("User with this email already exists.");
-            }
 
+            if (existingUserFromUserName != null)
+                throw new Exception("User with this username already exists.");
 
 
             var user = new ApplicationUser
             {
-                UserName = superAdminDTO.Email,
-                Email = superAdminDTO.Email
+                UserName = dto.UserName,
+                Email = dto.Email
             };
 
-            var createUser = await _userManager.CreateAsync(user, superAdminDTO.Password);
+            var createUser = await _userManager.CreateAsync(user, dto.Password);
 
             if (!createUser.Succeeded)
                 throw new Exception("Failed to create super admin user.");
@@ -211,10 +214,12 @@ namespace WebExpress.Application.Service.Implementations
             var createRole = await _userManager.AddToRoleAsync(user, "SuperAdmin");
 
             if (!createRole.Succeeded)
+            {
+                await _userManager.DeleteAsync(user); // Rollback user creation if role assignment fails
                 throw new Exception("Failed to assign SuperAdmin role to the user.");
+            }
 
         }
-
 
     }
 }

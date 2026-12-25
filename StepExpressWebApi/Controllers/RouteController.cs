@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WebExpress.Application.Service.Interface;
 using WebExpress.Domane.Models.DTOs.Route;
@@ -16,6 +17,7 @@ namespace StepExpressWebApi.Controllers
             _routeService = routeService;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllRoutes()
         {
@@ -42,26 +44,35 @@ namespace StepExpressWebApi.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateRouteFromRouterParams(int id, [FromBody] UpdateRouteDTO routeDTO)
+        public async Task<IActionResult> UpdateRoute(int id, UpdateRouteDTO routeDTO)
         {
-            _routeService.UpdateRoute( routeDTO);
+            await _routeService.UpdateRouteAsync(id, routeDTO);
             return NoContent();
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateRouteFromQueryParams([FromQuery] int id, [FromBody] UpdateRouteDTO routeDTO)
+        [Authorize(Roles = "SuperAdmin")]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> CompleteRouteByAdmin(int id)
         {
-            _routeService.UpdateRoute(routeDTO);
+            await _routeService.CompleteRouteAsync(id);
             return NoContent();
         }
 
-        //[HttpDelete("{id}")]
-        //public async Task<IActionResult> DeleteRoute(int id)
-        //{
-        //    var route = await _routeService.GetRouteByIdAsync(id);
 
-        //    _routeService.DeleteRoute(route);
-        //    return NoContent();
-        //}
+        [Authorize(Roles = "Driver")]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> CompleteRouteByDriver(int id)
+        {
+            await _routeService.CompleteRouteByDriverAsync(id);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteRoute( int id)
+        {
+            await _routeService.DeleteRouteAsync(id);
+            return NoContent();
+        }
+
     }
 }

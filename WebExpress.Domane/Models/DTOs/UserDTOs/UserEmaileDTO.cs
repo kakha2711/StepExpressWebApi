@@ -1,7 +1,7 @@
 ﻿
 namespace WebExpress.Domane.Models.DTOs.UserDTOs
 {
-    public class UserEmaleDTO
+    public class UserEmaileDTO
     {
         public string Email { get; set; }
     }

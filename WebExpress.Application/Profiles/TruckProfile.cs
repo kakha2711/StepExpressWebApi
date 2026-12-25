@@ -9,7 +9,7 @@ namespace WebExpress.Application.Profiles
     {
         public TruckProfile()
         {
-            CreateMap<Truck, GetTruckDTO>().ReverseMap();
+            CreateMap<Truck, TruckDTO>().ReverseMap();
             CreateMap<Truck, CreateTruckDTO>().ReverseMap();
             CreateMap<Truck, UpdateTruckDTO>().ReverseMap();
         }

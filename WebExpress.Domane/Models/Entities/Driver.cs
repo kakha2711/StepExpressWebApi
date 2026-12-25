@@ -9,7 +9,7 @@ namespace WebExpress.Domane.Models.Entities
         public string Email { get; set; }
         public bool IsActive { get; set; }
 
-        public ICollection<Route> routes { get; set; }
+        public ICollection<Route> Routes { get; set; }
 
 
         public string? ApplicationUserId { get; set; }

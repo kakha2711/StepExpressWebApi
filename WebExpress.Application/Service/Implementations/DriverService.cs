@@ -12,9 +12,9 @@ namespace WebExpress.Application.Service.Implementations
     public class DriverService : IDriverService
     {
 
-        private readonly IDriverRepository _driverRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IDriverRepository _driverRepository;
         private readonly IAuthService _authService;
         private readonly UserManager<ApplicationUser> _userManager;
 
@@ -45,34 +45,41 @@ namespace WebExpress.Application.Service.Implementations
             return driverDTO;
         }
         
-        public async Task CreateDriverAsync(CreateDriverDTO driver)
+        public async Task CreateDriverAsync(CreateDriverDTO createDriverDTO)
         {
-            var driverEntity = _mapper.Map<Driver>(driver);
-            await _driverRepository.CreateDriverAsync(driverEntity);
+            var driver = _mapper.Map<Driver>(createDriverDTO);
+            await _driverRepository.CreateDriverAsync(driver);
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public void UpdateDriver(int id, UpdateDriverDTO driver)
+        public async Task UpdateDriverAsync(int id, UpdateDriverDTO updateDriverDTO)
         {
-            var existingDriver = _driverRepository.GetDriverByIdAsync(id).Result;
+            var driver = await _driverRepository.GetDriverByIdAsync(id);
 
-            _mapper.Map(driver, existingDriver);
-            //var driverEntity = _mapper.Map<Driver>(driver);
-            _driverRepository.UpdateDriver(existingDriver);
-            _unitOfWork.SaveChangesAsync();
+            if(driver == null)
+            {
+                throw new Exception("Driver not found");
+            }
+
+            _mapper.Map(updateDriverDTO, driver);
+            _driverRepository.UpdateDriver(driver);
+            await _unitOfWork.SaveChangesAsync();
         }
 
-        public async void DeleteDriver(int id)
+        public async Task DeleteDriverAsync(int id)
         {
-            var driver = await GetDriverByIdAsync(id);
+            var driver = await _driverRepository.GetDriverByIdAsync(id);
 
-            var driverEntity = _mapper.Map<Driver>(driver);
+            if(driver == null)
+            {
+                throw new Exception("Driver not found");
+            }
 
-            _driverRepository.DeleteDriver(driverEntity);
-            _unitOfWork.SaveChangesAsync();
+            _driverRepository.DeleteDriver(driver);
+            await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task<bool> LinkUserToDriver(int driverId, UserEmaleDTO dto)
+        public async Task<bool> LinkUserToDriver(int driverId, UserEmaileDTO dto)
         {
             var user = await _authService.GetUserByEmale(dto);
 

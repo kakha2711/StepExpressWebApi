@@ -28,7 +28,6 @@ namespace WebExpress.Infrastructure.Repository
         public async Task CreateTruckAsync(Truck truck)
         {
             await _context.Trucks.AddAsync(truck);
-            //await _context.SaveChangesAsync();
         }
 
         public void UpdateTruck(Truck truck)
@@ -38,8 +37,8 @@ namespace WebExpress.Infrastructure.Repository
 
         public void DeleteTruck(Truck truck)
         {
-            truck.IsActive = false;
-            UpdateTruck(truck);
+            truck.IsAvailable = false;
+            _context.Trucks.Update(truck);
         }
 
     }

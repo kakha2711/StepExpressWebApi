@@ -11,7 +11,7 @@ namespace WebExpress.Application.Profiles
         {
             CreateMap< Route, CreateRouteDTO>().ReverseMap();
             CreateMap<Route, UpdateRouteDTO>().ReverseMap();
-            CreateMap<Route, GetRouteDTO>().ReverseMap();
+            CreateMap<Route, RouteDTO>().ReverseMap();
         }
     }
 }

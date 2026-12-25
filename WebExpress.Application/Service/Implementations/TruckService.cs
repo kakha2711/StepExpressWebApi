@@ -21,49 +21,66 @@ namespace WebExpress.Application.Service.Implementations
         }
 
 
-        public async Task<ICollection<GetTruckDTO>> GetAllTrucksAsync()
+        public async Task<ICollection<TruckDTO>> GetAllTrucksAsync()
         {
             var trucks = await _truckRepository.GetAllTrucksAsync();
-            return trucks.Select(t => _mapper.Map<GetTruckDTO>(t)).ToList();
-
+            //return trucks.Select(t => _mapper.Map<TruckDTO>(t)).ToList();
+            return _mapper.Map<ICollection<TruckDTO>>(trucks);
         }
 
-        public async Task<GetTruckDTO> GetTruckByIdAsync(int id)
+        public async Task<TruckDTO> GetTruckByIdAsync(int id)
         {
+            if(id <= 0)
+            {
+                throw new ArgumentException("Invalid truck ID.");
+            }
+
             var truck = await _truckRepository.GetTruckByIdAsync(id);
-            return _mapper.Map<GetTruckDTO>(truck);
+
+            if(truck == null)
+            {
+                throw new Exception($"Truck with ID {id} not found.");
+            }
+
+            return _mapper.Map<TruckDTO>(truck);
         }
 
-        public async Task CreateTruckAsync(CreateTruckDTO truck)
+        public async Task CreateTruckAsync(CreateTruckDTO createTruckDTO)
         {
-            var truckEntity = _mapper.Map<Truck>(truck);
-            await _truckRepository.CreateTruckAsync(truckEntity);
+            if(createTruckDTO == null)
+            {
+                throw new ArgumentNullException(nameof(createTruckDTO), "CreateTruckDTO cannot be null.");
+            }
+
+            var truck = _mapper.Map<Truck>(createTruckDTO);
+            await _truckRepository.CreateTruckAsync(truck);
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public void UpdateTruck(int Id, UpdateTruckDTO truck)
-        {
-            
-            if (truck == null)
+        public async Task UpdateTruckAsync(int Id, UpdateTruckDTO updateTruckDTO)
+        {   
+            if (updateTruckDTO == null)
             {
-                throw new Exception($"Truck with ID {Id} not found.");
+                throw new ArgumentNullException(nameof(updateTruckDTO), "UpdateTruckDTO cannot be null.");
             }
 
-           
-            truck.Id = Id; 
-            var existingTruck = _truckRepository.GetTruckByIdAsync(Id).Result;
+            var existingTruck = await _truckRepository.GetTruckByIdAsync(Id);
 
-            var truckEntity = _mapper.Map(truck, existingTruck);
+            var truck = _mapper.Map(updateTruckDTO, existingTruck);
 
-            //var truckEntity = _mapper.Map<Truck>(truck);
-            _truckRepository.UpdateTruck(truckEntity);
-            _unitOfWork.SaveChangesAsync();
+            _truckRepository.UpdateTruck(truck);
+            await _unitOfWork.SaveChangesAsync();
         }
-        public void DeleteTruck(UpdateTruckDTO truck)
+
+        public async Task DeleteTruckAsync(int id)
         {
-            var truckEntity = _mapper.Map<Truck>(truck);
-            _truckRepository.DeleteTruck(truckEntity);
-            _unitOfWork.SaveChangesAsync();
+            var truck = await _truckRepository.GetTruckByIdAsync(id);
+            if (truck == null)
+            {
+                throw new Exception($"Truck with ID {id} not found.");
+            }
+            _truckRepository.DeleteTruck(truck);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

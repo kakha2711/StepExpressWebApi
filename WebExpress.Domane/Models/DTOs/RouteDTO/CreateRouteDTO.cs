@@ -8,10 +8,9 @@ namespace WebExpress.Domane.Models.DTOs.Route
         public string Destination { get; set; }
         public string Distance { get; set; }
 
-        public bool Completed { get; set; }
-
-        public int TruckId { get; set; }
+        //public bool Completed { get; set; }
 
         public int DriverId { get; set; }
+        public int TruckId { get; set; }
     }
 }

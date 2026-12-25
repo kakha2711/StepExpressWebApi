@@ -48,30 +48,44 @@ namespace StepExpressWebApi.Controllers
 
         }
 
-        [HttpPut("{id}")]//ეს მეთოდი გამოიყენება როუტერის პარამეტრებიდან id-ის მიღებისთვის ეს არის სავალდებულო მეთოდი როუტერის პარამეტრებიდან id-ის მიღებისთვის
-        public async Task<IActionResult> UpdateDriverFromRouterParams(int id, [FromBody] UpdateDriverDTO driverDTO)
+        //[HttpPut("{id}")]//ეს მეთოდი გამოიყენება როუტერის პარამეტრებიდან id-ის მიღებისთვის ეს არის სავალდებულო მეთოდი როუტერის პარამეტრებიდან id-ის მიღებისთვის
+        //public async Task<IActionResult> UpdateDriverFromRouterParams(int id, [FromBody] UpdateDriverDTO driverDTO)
+        //{
+        //    await _driverService.UpdateDriverAsync(id, driverDTO);
+        //    return NoContent();
+        //}
+
+        //[HttpPut]
+        //public async Task<IActionResult> UpdateDriverFromQueryParams([FromQuery] int id, [FromBody] UpdateDriverDTO driverDTO)
+        //{
+        //    await _driverService.UpdateDriverAsync(id, driverDTO);
+        //    return NoContent();
+        //}
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateDriver([FromRoute] int id, [FromBody] UpdateDriverDTO driverDTO)
         {
-            _driverService.UpdateDriver(id, driverDTO);
+            await _driverService.UpdateDriverAsync(id, driverDTO);
             return NoContent();
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateDriverFromQueryParams([FromQuery] int id, [FromBody] UpdateDriverDTO driverDTO)
+        [HttpPost("{id}")]
+        public async Task<IActionResult> UpdateDriverFromRouteparams(int id, [FromBody] UpdateDriverDTO driverDTO)
         {
-            _driverService.UpdateDriver(id, driverDTO);
+            await _driverService.UpdateDriverAsync(id, driverDTO);
             return NoContent();
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteDriver(int id)
         {
-            _driverService.DeleteDriver(id);
+            await _driverService.DeleteDriverAsync(id);
             return NoContent();
         }
 
         [Authorize(Roles = "SuperAdmin")]
-        [HttpPost("{driverId}")]
-        public async Task<IActionResult> LinkUserToDriver(int driverId,  UserEmaleDTO dto)
+        [HttpPut("{driverId}")]
+        public async Task<IActionResult> LinkUserToDriver(int driverId,  UserEmaileDTO dto)
         {
             var result = await _driverService.LinkUserToDriver(driverId, dto);
             if (result)

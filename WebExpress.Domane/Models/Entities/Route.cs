@@ -10,10 +10,10 @@ namespace WebExpress.Domane.Models.Entities
 
         public bool Completed { get; set; }
 
-        public int TruckId { get; set; }
-        public Truck Truck { get; set; }
-
         public int DriverId { get; set; }
         public Driver Driver { get; set; }
+
+        public int TruckId { get; set; }
+        public Truck Truck { get; set; }
     }
 }

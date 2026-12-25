@@ -44,11 +44,14 @@ namespace StepExpressWebApi.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTruck(int id, UpdateTruckDTO truck)
         {
-            _truckService.UpdateTruck(id, truck);
-            //if (!result)
-            //{
-            //    return NotFound();
-            //}
+            await _truckService.UpdateTruckAsync(id, truck);
+           return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTruck(int id)
+        {
+            await _truckService.DeleteTruckAsync(id);
             return NoContent();
         }
     }

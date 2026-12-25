@@ -21,17 +21,28 @@ namespace WebExpress.Application.Service.Implementations
         }
 
 
-        public async Task<ICollection<GetRouteDTO>> GetAllRoutesAsync()
+        public async Task<ICollection<RouteDTO>> GetAllRoutesAsync()
         {
             var routes = await _routeRepository.GetAllRoutesAsync();
 
-            return await Task.FromResult(_mapper.Map<ICollection<GetRouteDTO>>(routes));
+            return await Task.FromResult(_mapper.Map<ICollection<RouteDTO>>(routes));
         }
 
-        public async Task<GetRouteDTO> GetRouteByIdAsync(int id)
+        public async Task<RouteDTO> GetRouteByIdAsync(int id)
         {
-            var route = await _routeRepository.GetRouteByIdAsync(id);
-            return await Task.FromResult(_mapper.Map<GetRouteDTO>(route));
+            if(id <= 0)
+            {
+                throw new ArgumentException("Invalid route ID.", nameof(id));
+            }
+
+            var route = await _routeRepository.GetRouteById(id);
+
+            if(route == null)
+            {
+                throw new KeyNotFoundException($"Route with ID {id} not found.");
+            }
+
+            return _mapper.Map<RouteDTO>(route);
         }
 
         public async Task CreateRouteAsync(CreateRouteDTO route)
@@ -45,25 +56,66 @@ namespace WebExpress.Application.Service.Implementations
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public void UpdateRoute(UpdateRouteDTO route)
+        public async Task UpdateRouteAsync(int id, UpdateRouteDTO updateRouteDTO)
         {
-            if (route == null)
+            if (updateRouteDTO == null)
             {
-                throw new ArgumentNullException(nameof(route));
+                throw new ArgumentNullException(nameof(updateRouteDTO));
             }
-            _routeRepository.UpdateRoute(_mapper.Map<Route>(route));
-            _unitOfWork.SaveChangesAsync();
+            var existingRoute = await _routeRepository.GetRouteById(id);
+            if (existingRoute == null)
+            {
+                throw new KeyNotFoundException($"Route with ID {id} not found.");
+            }
+            _mapper.Map(updateRouteDTO, existingRoute);
+            _routeRepository.UpdateRoute(existingRoute);
+            await _unitOfWork.SaveChangesAsync();
         }
 
-        public void DeleteRoute(UpdateRouteDTO route)
+        public async Task DeleteRouteAsync(int id)
         {
-            if (route == null)
+            var existingRoute = await _routeRepository.GetRouteById(id);
+            if (existingRoute == null)
             {
-                throw new ArgumentNullException(nameof(route));
+                throw new KeyNotFoundException($"Route with ID {id} not found.");
             }
-            _routeRepository.DeleteRoute(_mapper.Map<Route>(route));
-            _unitOfWork.SaveChangesAsync();
+            _routeRepository.DeleteRoute(existingRoute);
+            await _unitOfWork.SaveChangesAsync();
         }
-       
+
+        //public void DeleteRouteAsync(UpdateRouteDTO route)
+        //{
+        //    if (route == null)
+        //    {
+        //        throw new ArgumentNullException(nameof(route));
+        //    }
+        //    _routeRepository.DeleteRoute(_mapper.Map<Route>(route));
+        //    _unitOfWork.SaveChangesAsync();
+        //}
+
+        public async Task CompleteRouteAsync(int id)
+        {
+            var existingRoute = await _routeRepository.GetRouteById(id);
+            if (existingRoute == null)
+            {
+                throw new KeyNotFoundException($"Route with ID {id} not found.");
+            }
+            existingRoute.Completed = true;
+            _routeRepository.CompleteRoute(existingRoute);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task CompleteRouteByDriverAsync(int id)
+        {
+            var existingRoute = await _routeRepository.GetRouteById(id);
+            if (existingRoute == null)
+            {
+                throw new KeyNotFoundException($"Route with ID {id} not found.");
+            }
+            existingRoute.Completed = true;
+            _routeRepository.CompleteRoute(existingRoute);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
     }
 }

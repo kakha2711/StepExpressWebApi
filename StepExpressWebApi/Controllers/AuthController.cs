@@ -19,18 +19,14 @@ namespace StepExpressWebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register([FromBody] RegisterDTO registerDto)
+        public async Task<IActionResult> Register( RegisterDTO registerDTO)
         {
-            var result = await _authService.RegisterUserAsync(registerDto, registerDto.PasswordHash);
+            var result = await _authService.RegisterUserAsync(registerDTO, registerDTO.PasswordHash);
 
             if (result.Succeeded)
-            {
                 return Ok("User registered successfully.");
-            }
-            else
-            {
-                return BadRequest(result.Errors);
-            }
+            
+            return BadRequest(result.Errors);
         }
 
 
@@ -42,17 +38,13 @@ namespace StepExpressWebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> LogIn([FromBody] LogInDTO logInDto)
+        public async Task<IActionResult> LogIn( LogInDTO logInDto)
         {
             var authResponse = await _authService.LogInUser(logInDto);
             if (authResponse.Token == null)
-            {
-                return Unauthorized(authResponse.Mesage);
-            }
-            else
-            {
-                return Ok(authResponse);
-            }
+                return Unauthorized(authResponse.Message);
+           
+            return Ok(authResponse);
         }
 
 
@@ -62,7 +54,7 @@ namespace StepExpressWebApi.Controllers
             var authResponse = await _authService.RefreshTokenAsync(refreshTokenDto);
             
             if (authResponse.Token == null)
-               return Unauthorized(authResponse.Mesage);
+               return Unauthorized(authResponse.Message);
             
                 return Ok(authResponse);
             

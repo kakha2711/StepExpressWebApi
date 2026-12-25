@@ -9,8 +9,8 @@ namespace WebExpress.Application.Service.Interface
         Task<ICollection<DriverDTO>> GetAllDriversAsync();
         Task<DriverDTO> GetDriverByIdAsync(int id);
         Task CreateDriverAsync(CreateDriverDTO driver);
-        void UpdateDriver(int id, UpdateDriverDTO driver);
-        void DeleteDriver(int id);
-        Task<bool> LinkUserToDriver(int driverId, UserEmaleDTO dto);
+        Task UpdateDriverAsync(int id, UpdateDriverDTO updateDriverDTO);
+        Task DeleteDriverAsync(int id);
+        Task<bool> LinkUserToDriver(int driverId, UserEmaileDTO dto);
     }
 }

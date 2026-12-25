@@ -6,10 +6,10 @@ namespace WebExpress.Application.Service.Interface
 {
     public interface ITruckService
     {
-        Task<ICollection<GetTruckDTO>> GetAllTrucksAsync();
-        Task<GetTruckDTO> GetTruckByIdAsync(int id);
-        Task CreateTruckAsync(CreateTruckDTO truck);
-        void UpdateTruck(int id, UpdateTruckDTO truck);
-        void DeleteTruck(UpdateTruckDTO truck);
+        Task<ICollection<TruckDTO>> GetAllTrucksAsync();
+        Task<TruckDTO> GetTruckByIdAsync(int id);
+        Task CreateTruckAsync(CreateTruckDTO createTruckDTO);
+        Task UpdateTruckAsync(int id, UpdateTruckDTO updateTruckDTO);
+        Task DeleteTruckAsync(int id);
     }
 }

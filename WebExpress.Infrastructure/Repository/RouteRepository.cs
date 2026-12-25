@@ -15,8 +15,6 @@ namespace WebExpress.Infrastructure.Repository
             _context = context;
         }
 
-
-
         public async Task<ICollection<Route>> GetAllRoutesAsync()
         {
             return await _context.Routes
@@ -25,15 +23,22 @@ namespace WebExpress.Infrastructure.Repository
                 .ToListAsync();
         }
 
-        public async Task<Route> GetRouteByIdAsync(int id)
+        public async Task<Route> GetRouteById(int id)
         {
-            return await _context.Routes.FindAsync(id);
+            return await _context.Routes
+                .Include(r => r.Truck)
+                .Include(r => r.Driver)
+                .FirstOrDefaultAsync(r => r.Id == id);
         }
+
+        //public async Task<Route> GetRouteByIdAsync(int id)
+        //{
+        //    return await _context.Routes.FindAsync(id);
+        //}
 
         public async Task CreateRouteAsync(Route route)
         {
             await _context.Routes.AddAsync(route);
-            //await _context.SaveChangesAsync();
         }
 
         public void UpdateRoute(Route route)
@@ -43,9 +48,12 @@ namespace WebExpress.Infrastructure.Repository
 
         public void DeleteRoute(Route route)
         {
-            route.Completed = false;
-            UpdateRoute(route);
+            _context.Routes.Remove(route);
         }
        
+        public void CompleteRoute(Route route)
+        {
+            _context.Routes.Update(route);
+        }
     }
 }

@@ -17,9 +17,7 @@ namespace WebExpress.Infrastructure.Repository
 
         public async Task<ICollection<Driver>> GetAllDriversAsync()
         {
-            var AllDrivers = await _context.Drivers.ToListAsync();
-
-            return AllDrivers;
+            return await _context.Drivers.ToListAsync();
         }
 
         public async Task<Driver> GetDriverByIdAsync(int id)
@@ -29,7 +27,7 @@ namespace WebExpress.Infrastructure.Repository
 
         public async Task CreateDriverAsync(Driver driver)
         {
-            _context.Drivers.Add(driver);
+           await _context.Drivers.AddAsync(driver);
         }
 
         public void UpdateDriver(Driver driver)
@@ -39,13 +37,8 @@ namespace WebExpress.Infrastructure.Repository
 
         public void DeleteDriver(Driver driver)
         {
-
             driver.IsActive = false;
-
-            if (driver != null)
-            {
-                UpdateDriver(driver);
-            }
+            UpdateDriver(driver);
         }
 
         public async Task<bool> LinkUserToDriver(int driverId, string userId)
