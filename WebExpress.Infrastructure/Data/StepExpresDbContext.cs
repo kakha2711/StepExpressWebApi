@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using WebExpress.Domane.Models.Entities;
@@ -16,14 +16,22 @@ namespace WebExpress.Infrastructure.Data
         public DbSet<Truck> Trucks { get; set; }
         public DbSet<Driver> Drivers { get; set; }
 
-        //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        //{
-        //    base.OnConfiguring(optionsBuilder);
-        //}
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
 
-        //protected override void OnModelCreating(ModelBuilder builder)
-        //{
-        //    base.OnModelCreating(builder);
-        //}
+            // Map Truck properties to existing database columns
+            builder.Entity<Truck>()
+                .Property(t => t.Model)
+                .HasColumnName("Modeli");
+
+            builder.Entity<Truck>()
+                .Property(t => t.GrossWaight)
+                .HasColumnName("GrossWaite");
+
+            builder.Entity<Truck>()
+                .Property(t => t.IsAvailable)
+                .HasColumnName("IsActive");
+        }
     }
 }
