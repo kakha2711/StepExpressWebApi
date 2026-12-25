@@ -245,7 +245,7 @@ namespace WebExpress.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsActive")
+                    b.Property<bool>("IsAvailable")
                         .HasColumnType("bit");
 
                     b.Property<string>("Lastname")
@@ -305,7 +305,7 @@ namespace WebExpress.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<double>("GrossWaite")
+                    b.Property<double>("GrossWaight")
                         .HasColumnType("float");
 
                     b.Property<bool>("IsActive")
